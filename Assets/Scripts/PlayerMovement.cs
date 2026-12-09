@@ -54,7 +54,7 @@ public class EventSystem : MonoBehaviour
 	private void Update()
 	{
 		UpdateLanding();
-		Vector3 movementDirection = IsLanding
+		//Vector3 movementDirection = IsLanding
 	}
 
 
