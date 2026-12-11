@@ -1,7 +1,8 @@
 using System;
+using Unity.Cinemachine;
 using UnityEngine;
 
-public class EventSystem : MonoBehaviour
+public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 2f;
@@ -53,19 +54,42 @@ public class EventSystem : MonoBehaviour
 
 	private void Update()
 	{
-		UpdateLanding();
-		//Vector3 movementDirection = IsLanding
+		//UpdateLanding();
+
+		Vector3 movementDirection = GetMoveDierction();
+		float targetSpeed = GetTargetSpeed();
+
+		CurrentSpeed = targetSpeed * movementDirection.magnitude;
+
+		RotateTowards(movementDirection);
+		ApplyGravity();
+		UpdateJumpPreparation();
+
+		Vector3 velocity = movementDirection * targetSpeed;
+		velocity.y = verticalVelocity;
+		controller.Move(velocity * Time.deltaTime);
+	}
+	private float GetTargetSpeed()
+	{
+		if (IsCrouching) return crouchSpeed;
+		if (input.SprintHeld) return runSpeed;
+		return walkSpeed;
 	}
 
-
-    private void OnJumpPressed()
+	private void OnJumpPressed()
 	{
-		throw new NotImplementedException();
+		if (!controller.isGrounded || IsCrouching || jumpTimer > 0f) return;
+		jumpTimer = jumpDelay;
+		JumpStarted?.Invoke();
 	}
 
 	private void OnCrouchPressed()
 	{
-		throw new NotImplementedException();
+		if (!controller.isGrounded) return;
+		IsCrouching = !IsCrouching;
+		float newHeight = IsCrouching ? crouchHeight : standingHeight;
+		controller.height = newHeight;
+		controller.center = new Vector3(0, newHeight / 2f, 0);
 	}
 
 	private Vector3 GetMoveDierction() 
@@ -75,6 +99,7 @@ public class EventSystem : MonoBehaviour
 		Vector3 forward = cameraTransform.forward;
 		forward.y = 0f;
 		forward.Normalize();
+
 		Vector3 right = cameraTransform.right;
 		right.y = 0f;
 		right.Normalize();
@@ -83,12 +108,24 @@ public class EventSystem : MonoBehaviour
 		return Vector3.ClampMagnitude(direction, 1f);
 	}
 
-	public void RotateTowards(Vector3 direction)
+	private void ApplyGravity()
 	{
-		if (direction == Vector3.zero) { return; }
+		if (controller.isGrounded && verticalVelocity < 0f)
+		{
+			verticalVelocity = -2f;
+		}
 
+		verticalVelocity += gravity * Time.deltaTime;
+	}
+
+	private void RotateTowards(Vector3 direction)
+	{
+		if (direction == Vector3.zero)
+		{
+			return;
+		}
 		Quaternion targetRotation = Quaternion.LookRotation(direction);
-		transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+		transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed);
 	}
 
 	private void UpdateJumpPreparation() 
@@ -106,10 +143,12 @@ public class EventSystem : MonoBehaviour
 		}
 	}
 
-	    private void UpdateLanding()
+	private void UpdateLanding()
     {
         throw new NotImplementedException();
     }
+
+
 
 
 }
