@@ -3072,7 +3072,7 @@ GameObject:
   - component: {fileID: 2271215039071095432}
   - component: {fileID: 1023681292472958113}
   m_Layer: 0
-  m_Name: Tommy Gun
+  m_Name: Rifle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
